@@ -1,7 +1,26 @@
 [project]
-name = "fetcher"
+name = "youtube-blogger"
 version = "0.1.0"
-description = "Add your description here"
+description = "YouTube transcript and Whisper-fallback pipeline that generates Markdown blog posts and Blogger drafts"
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "yt-dlp[default]",
+    "youtube-transcript-api",
+    "faster-whisper",
+    "torch",
+    "torchaudio",
+    "pyyaml",
+    "requests",
+    "python-dotenv",
+    "openai",
+    "google-api-python-client",
+    "google-auth-oauthlib",
+    "markdown",
+]
+
+[project.optional-dependencies]
+web = [
+    "fastapi",
+    "uvicorn[standard]",
+]

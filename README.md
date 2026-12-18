@@ -26,6 +26,8 @@ cookies/              optional YouTube cookies, ignored by git
 ## Local Web App
 
 ```bash
+git clone https://github.com/MohitRawat017/YouTubeBlogger.git
+cd YouTubeBlogger
 pip install -r requirements-web.txt
 cd frontend
 npm install
@@ -102,7 +104,7 @@ Useful deployment env vars (see `.env.example`):
 GROQ_API_KEY=              # or LLM_API_KEY; the LLM client reads LLM_API_KEY first
 BLOGGER_BLOG_ID=
 DISABLE_BROWSER_OAUTH=1
-YTDLP_USE_COOKIES=auto     # auto | always(?) | never — see transcription/youtube_access.py
+YTDLP_USE_COOKIES=auto     # auto | always | never — see transcription/youtube_access.py
 YTDLP_COOKIE_PATH=/app/cookies/cookies.txt
 YTDLP_USER_AGENT=Mozilla/5.0 ...
 YTDLP_SLEEP_MIN=3

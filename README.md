@@ -96,29 +96,57 @@ llm:
   temperature: 0.7
 ```
 
-Useful deployment env vars:
+Useful deployment env vars (see `.env.example`):
 
 ```text
-GROQ_API_KEY=
-LLM_API_KEY=
+GROQ_API_KEY=              # or LLM_API_KEY; the LLM client reads LLM_API_KEY first
 BLOGGER_BLOG_ID=
 DISABLE_BROWSER_OAUTH=1
-YTDLP_USE_COOKIES=auto
+YTDLP_USE_COOKIES=auto     # auto | always(?) | never — see transcription/youtube_access.py
 YTDLP_COOKIE_PATH=/app/cookies/cookies.txt
 YTDLP_USER_AGENT=Mozilla/5.0 ...
 YTDLP_SLEEP_MIN=3
 YTDLP_SLEEP_MAX=6
+# Optional: only when send_telegram is true in config.yaml
+TELEGRAM_BOT_TOKEN=
+TELEGRAM_CHANNEL_ID=
 ```
+
+Blogger publishing also needs `client_secret.json` and a writable `token.json`
+in the repo root (both are git-ignored). In production keep
+`DISABLE_BROWSER_OAUTH=1`, generate/reconnect Blogger OAuth locally, upload
+`token.json`, then use **Check token** in the UI.
 
 ## Verification
 
+Install the web/transcription dependencies first (the test suite imports
+`yt_dlp`, `fastapi`, `openai`, and the Google client libraries):
+
 ```bash
+pip install -r requirements-web.txt
 python -m unittest discover -s tests
-cd frontend && npm run build
+cd frontend && npm ci && npm run build
 python transcription/transcribe.py --help
 ```
 
-First CheapCUDA smoke test:
+## Limitations
+
+- **YouTube access can break or need cookies:** caption/audio fetching uses
+  `youtube-transcript-api` and `yt-dlp`; updates to YouTube may require updating
+  `yt-dlp`, supplying cookies, or using the Docker image's Deno/JS runtime.
+- **Whisper fallback is heavy:** the default model is
+  `Systran/faster-distil-whisper-large-v3` on CUDA. Without a GPU, switch
+  `config.yaml` to `device: cpu` and `compute_type: int8`; expect slow
+  transcription.
+- **Blogger OAuth setup is manual:** you must create a Google Cloud OAuth client,
+  place `client_secret.json` in the repo root, and generate `token.json` locally.
+- **Local single-user app:** jobs and job state live in a local SQLite database
+  and a single FastAPI process; there is no user authentication.
+- **Tests mock external services:** the unit tests do not call YouTube, Groq, or
+  Blogger; live runs need real credentials and network access.
+- **No license file** is present in this repository.
+
+### First CheapCUDA smoke test:
 
 1. Run a range `1-1` where YouTube transcript API succeeds; expect `youtube-api`.
 2. Run a range `1-1` that requires audio fallback; expect `yt-dlp:no-cookies` or
